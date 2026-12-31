@@ -1,0 +1,18 @@
+workflows:
+  ios-unsigned:
+    name: Unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build IPA
+        script: |
+          cd ios
+          cp GlassCast/Config/Secrets.xcconfig.example GlassCast/Config/Secrets.xcconfig
+          xcodebuild -project GlassCast.xcodeproj -scheme GlassCast -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r GlassCast.ipa Payload
+    artifacts:
+      - ios/GlassCast.ipa
