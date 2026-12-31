@@ -8,9 +8,11 @@ workflows:
     scripts:
       - name: Build IPA
         script: |
+          set -e
           cd ios
           cp GlassCast/Config/Secrets.xcconfig.example GlassCast/Config/Secrets.xcconfig
           xcodebuild -project GlassCast.xcodeproj -scheme GlassCast -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          test -f build/Build/Products/Release-iphoneos/GlassCast.app/GlassCast
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/*.app Payload/
           zip -r GlassCast.ipa Payload
